@@ -1,0 +1,30 @@
+# Site en ligne sur Render (offre gratuite). La base est chez Neon, la collecte dans GitHub Actions.
+services:
+  - type: web
+    name: conso-electrique
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /sante/
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_HTTPS
+        value: "True"
+      - key: PORT
+        value: "8000"
+      - key: WEB_CONCURRENCY
+        value: "1"
+      - key: PGSSLMODE
+        value: require
+      - key: POSTGRES_PORT
+        value: "5432"
+      # Demandés à la création du service, jamais écrits dans le dépôt
+      - key: POSTGRES_HOST
+        sync: false
+      - key: POSTGRES_DB
+        sync: false
+      - key: POSTGRES_USER
+        sync: false
+      - key: POSTGRES_PASSWORD
+        sync: false

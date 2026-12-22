@@ -1,0 +1,34 @@
+name: Collecte en ligne
+
+# Remplace le service « scheduler » pour le site en ligne. Inactif tant que la variable COLLECTE_ACTIVE n'est pas « oui ».
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: collecte
+
+jobs:
+  collecte:
+    if: vars.COLLECTE_ACTIVE == 'oui'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DJANGO_SECRET_KEY: inutile-ici-aucune-page-servie
+      PGSSLMODE: require
+      POSTGRES_HOST: ${{ secrets.POSTGRES_HOST }}
+      POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
+      POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
+      POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python manage.py planificateur --une-fois

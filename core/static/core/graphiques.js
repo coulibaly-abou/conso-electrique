@@ -1,0 +1,47 @@
+"use strict";
+const COULEURS = { reel: "#1E3A5F", modele: "#2A9D8F", rte: "#E07B00", reference: "#94A3B8", seuil: "#D62828" };
+const nombre = (v) => (v === null ? "–" : v.toLocaleString("fr-FR") + " MW");
+const lire = (id) => JSON.parse(document.getElementById(id).textContent);
+
+function tracer(id, labels, datasets, minimumZero) {
+  new Chart(document.getElementById(id), {
+    type: "line",
+    data: { labels, datasets: datasets.map((d) => ({ pointRadius: 0, borderWidth: 2.5, tension: 0.2, ...d })) },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: false,
+      interaction: { mode: "index", intersect: false },
+      scales: {
+        x: { ticks: { maxTicksLimit: 13, maxRotation: 0 }, grid: { display: false } },
+        y: { beginAtZero: minimumZero, ticks: { callback: (v) => v.toLocaleString("fr-FR") }, title: { display: true, text: "MW" } },
+      },
+      plugins: {
+        legend: { position: "top", align: "start", labels: { usePointStyle: true, pointStyle: "line" } },
+        tooltip: { callbacks: { label: (c) => c.dataset.label + " : " + nombre(c.parsed.y) } },
+      },
+    },
+  });
+}
+
+if (document.getElementById("courbes")) {
+  const c = lire("courbes");
+  const series = [
+    { label: "Consommation réelle", data: c.reel, borderColor: COULEURS.reel },
+    { label: "Prévision LightGBM", data: c.modele, borderColor: COULEURS.modele },
+    { label: "Prévision RTE", data: c.rte, borderColor: COULEURS.rte, borderDash: [6, 4] },
+  ];
+  if (c.seuil) series.push({ label: "Seuil d'alerte", data: c.instants.map(() => c.seuil), borderColor: COULEURS.seuil, borderWidth: 1.5, borderDash: [2, 3] });
+  if (c.choisi) {
+    const i = c.instants.indexOf(c.choisi);
+    series.unshift({ label: "Heure choisie", data: c.instants.map((_, n) => (n === i ? c.modele[n] : null)), borderColor: COULEURS.seuil, backgroundColor: COULEURS.seuil, pointRadius: 7, showLine: false });
+  }
+  tracer("graphique-jour", c.instants, series, false);
+}
+
+if (document.getElementById("erreurs")) {
+  const e = lire("erreurs");
+  tracer("graphique-erreurs", e.mois, [
+    { label: "LightGBM", data: e.series["LightGBM"], borderColor: COULEURS.modele, pointRadius: 3 },
+    { label: "RTE", data: e.series["RTE"], borderColor: COULEURS.rte, borderDash: [6, 4], pointRadius: 3 },
+    { label: "Référence J-7", data: e.series["Référence J-7"], borderColor: COULEURS.reference, pointRadius: 3 },
+  ], true);
+}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load static humanize %}
+{% block titre %}Modèle face à RTE{% endblock %}
+{% block contenu %}
+<h1>Qui se trompe le moins : mon modèle ou RTE ?</h1>
+<div class="carte">
+  <p class="doux">Erreur moyenne sur exactement les mêmes demi-heures. « Année de test » : jamais vue pendant l'entraînement. « Suivi » : depuis la fin du test.</p>
+  <p class="doux"><strong>À lire avec prudence :</strong> depuis 2023, la consommation consolidée par RTE dépasse sa prévision d'environ 1 000 MW en moyenne (cause non confirmée). Cet écart presque constant pénalise RTE sur l'année de test. Le suivi, en temps réel, et la colonne « sans le biais » donnent une comparaison plus juste.</p>
+  <table><thead><tr><th>Période</th><th>Prévision</th><th class="n">Erreur moyenne</th><th class="n">Erreur en %</th><th class="n">Heures de pointe</th><th class="n">Biais</th><th class="n">Erreur sans le biais</th><th class="n">Demi-heures</th></tr></thead><tbody>
+  {% for s in synthese %}<tr><td class="insecable">{{ s.periode }}<br><span class="doux">{{ s.debut|date:"d/m/y" }} – {{ s.fin|date:"d/m/y" }}</span></td><td class="insecable"><strong>{{ s.modele }}</strong></td>
+    <td class="n">{{ s.mae|intcomma }} MW</td><td class="n">{{ s.mape }} %</td><td class="n">{{ s.pointe|intcomma }} MW</td><td class="n">{{ s.biais|intcomma }} MW</td><td class="n">{{ s.sans_biais|intcomma }} MW</td><td class="n">{{ s.n|intcomma }}</td></tr>
+  {% empty %}<tr><td colspan="8">Aucune prévision enregistrée.</td></tr>{% endfor %}
+  </tbody></table>
+</div>
+<div class="carte"><h2 style="font-size:1.1rem;margin-top:0">Erreur moyenne par mois</h2>
+  <div class="graphique"><canvas id="graphique-erreurs" role="img" aria-label="Erreur moyenne par mois de LightGBM, de RTE et de la référence J-7"></canvas></div></div>
+<div class="carte"><h2 style="font-size:1.1rem;margin-top:0">Versions</h2>
+  <table><thead><tr><th>Nom</th><th>Rôle</th><th>Entraînée le</th><th>État</th></tr></thead><tbody>
+  {% for v in versions %}<tr><td>{{ v.nom }}</td><td>{{ v.description }}</td><td>{{ v.date_entrainement|date:"d/m/Y" }}</td><td>{% if v.actif %}<span class="badge VUE">Active</span>{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>
+{% endblock %}
+{% block scripts %}{{ graphique|json_script:"erreurs" }}<script src="{% static 'core/chart.umd.js' %}"></script><script src="{% static 'core/graphiques.js' %}"></script>{% endblock %}

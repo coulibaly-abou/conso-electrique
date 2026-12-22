@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% load static humanize %}
+{% block titre %}Faire une prédiction{% endblock %}
+{% block contenu %}
+<h1>Combien la France va-t-elle consommer ?</h1>
+<div class="carte">
+  <form class="ligne" method="get">
+    {% for champ in formulaire %}<div><label for="{{ champ.id_for_label }}">{{ champ.label }}</label><br>{{ champ }}{{ champ.errors }}</div>{% endfor %}
+    <button type="submit">Prédire</button>
+  </form>
+</div>
+{% if resultat %}
+<div class="grille">
+  <div class="carte"><div class="doux">Prédiction du modèle, {{ resultat.instant|date:"d/m/Y H:i" }}</div>
+    <div class="chiffre{% if resultat.alerte %} mal{% endif %}">{{ resultat.prevision|intcomma }} MW</div>
+    {% if resultat.alerte %}<div class="mal">Au-dessus du seuil de {{ resultat.seuil.valeur_mw|intcomma }} MW</div>
+    {% elif resultat.habituelle %}<div class="doux">Erreur moyenne : {{ resultat.habituelle|intcomma }} MW</div>{% endif %}</div>
+  <div class="carte"><div class="doux">Prédiction de RTE</div>
+    <div class="chiffre">{% if resultat.rte is None %}–{% else %}{{ resultat.rte|intcomma }} MW{% endif %}</div>
+    {% if resultat.ecart_rte is not None %}<div class="doux">Écart avec le réel : {{ resultat.ecart_rte|intcomma }} MW</div>{% endif %}</div>
+  <div class="carte"><div class="doux">Consommation réelle</div>
+    <div class="chiffre">{% if resultat.reel is None %}Pas encore connue{% else %}{{ resultat.reel|intcomma }} MW{% endif %}</div></div>
+  {% if resultat.ecart is not None %}<div class="carte"><div class="doux">Écart du modèle</div>
+    <div class="chiffre {% if resultat.trop_grand %}mal{% else %}bien{% endif %}">{% if resultat.ecart > 0 %}+{% endif %}{{ resultat.ecart|intcomma }} MW</div>
+    <div class="doux">{% if resultat.trop_grand %}Plus que l'erreur moyenne{% else %}Dans l'erreur moyenne{% endif %}</div></div>{% endif %}
+</div>
+<div class="carte"><div class="graphique"><canvas id="graphique-jour" role="img" aria-label="Consommation réelle, prédiction du modèle et prédiction de RTE, avec l'heure choisie"></canvas></div></div>
+{% elif demande %}
+<div class="carte">Pas de prédiction pour ce moment. Choisissez un jour entre le {{ premier|date:"d/m/Y" }} et le {{ dernier|date:"d/m/Y" }}. La prédiction du lendemain arrive chaque soir à 20 h 30.</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if resultat %}{{ courbes|json_script:"courbes" }}<script src="{% static 'core/chart.umd.js' %}"></script><script src="{% static 'core/graphiques.js' %}"></script>{% endif %}{% endblock %}

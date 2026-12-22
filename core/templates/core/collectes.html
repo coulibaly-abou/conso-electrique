@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load humanize %}
+{% block titre %}Collectes{% endblock %}
+{% block contenu %}
+<h1>Journal des collectes</h1>
+<div class="carte"><table><thead><tr><th>Début</th><th>Tâche</th><th class="n">Ajoutées</th><th class="n">Modifiées</th><th>Résultat</th></tr></thead><tbody>
+{% for j in journaux %}<tr><td>{{ j.debut|date:"d/m/Y H:i:s" }}</td><td>{{ j.tache }}</td><td class="n">{{ j.lignes_ajoutees|intcomma }}</td><td class="n">{{ j.lignes_modifiees|intcomma }}</td>
+  <td>{% if j.erreur %}<span class="badge alerte">Échec</span> {{ j.erreur|truncatechars:160 }}{% elif j.fin %}<span class="badge VUE">Réussie</span>{% else %}<span class="badge">En cours ou interrompue</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="5">Aucune collecte.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

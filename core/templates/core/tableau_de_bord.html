@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% load static humanize tz %}
+{% block contenu %}
+<h1>Quelle sera la consommation le {{ jour|date:"l j F Y" }} ?</h1>
+<div class="grille">
+  <div class="carte"><div class="doux">Dernière mesure{% if derniere %}, {{ derniere.horodatage|timezone:"Europe/Paris"|date:"d/m H:i" }}{% endif %}</div>
+    <div class="chiffre">{% if derniere %}{{ derniere.consommation_mw|intcomma }} MW{% else %}–{% endif %}</div></div>
+  <div class="carte"><div class="doux">Pic prévu par {% if actif.nom == "reference_j7" %}la référence J-7{% else %}LightGBM{% endif %}{% if pic %}, à {{ pic.horodatage_cible|timezone:"Europe/Paris"|date:"H:i" }}{% endif %}</div>
+    <div class="chiffre {% if alerte %}mal{% endif %}">{% if pic %}{{ pic.valeur_mw|intcomma }} MW{% else %}–{% endif %}</div></div>
+  <div class="carte"><div class="doux">Pic prévu par RTE{% if pic_rte %}, à {{ pic_rte.horodatage|timezone:"Europe/Paris"|date:"H:i" }}{% endif %}</div>
+    <div class="chiffre">{% if pic_rte %}{{ pic_rte.prevision_rte_j1_mw|intcomma }} MW{% else %}–{% endif %}</div></div>
+  <div class="carte"><div class="doux">Alerte de pic (seuil {{ seuil.valeur_mw|intcomma }} MW)</div>
+    <div class="chiffre {% if alerte %}mal{% else %}bien{% endif %}">{% if alerte %}Dépassement{% elif pic %}Aucune{% else %}–{% endif %}</div></div>
+</div>
+<div class="carte">
+  <form class="ligne" method="get" style="margin-bottom:.75rem">
+    <a class="bouton" href="?date={{ veille|date:'Y-m-d' }}">← Jour précédent</a>
+    <label>Jour <input type="date" name="date" value="{{ jour|date:'Y-m-d' }}" max="{{ dernier|date:'Y-m-d' }}"></label>
+    <button type="submit">Afficher</button>
+    {% if jour < dernier %}<a class="bouton" href="?date={{ suivant|date:'Y-m-d' }}">Jour suivant →</a>{% endif %}
+  </form>
+  {% if courbes.instants %}<div class="graphique"><canvas id="graphique-jour" role="img" aria-label="Consommation réelle, prévision LightGBM et prévision RTE, sur deux jours"></canvas></div>
+  {% else %}<p>Aucune donnée pour ce jour.</p>{% endif %}
+</div>
+<div class="carte">
+  <h2 style="font-size:1.1rem;margin-top:0">D'où vient l'électricité en ce moment ?</h2>
+  <table><thead><tr><th>Filière</th><th class="n">Puissance</th><th class="n">Part</th></tr></thead><tbody>
+  {% for m in mix %}<tr><td>{{ m.nom }}</td><td class="n">{{ m.mw|intcomma }} MW</td><td class="n">{{ m.part|floatformat:1 }} %</td></tr>
+  {% empty %}<tr><td colspan="3">Pas encore de mesure.</td></tr>{% endfor %}
+  </tbody></table>
+</div>
+{% endblock %}
+{% block scripts %}{{ courbes|json_script:"courbes" }}<script src="{% static 'core/chart.umd.js' %}"></script><script src="{% static 'core/graphiques.js' %}"></script>{% endblock %}
