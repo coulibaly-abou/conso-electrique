@@ -96,6 +96,7 @@ def test_du_modele_entraine_aux_vues_bi(tmp_path, monkeypatch, settings, le_10_d
     assert VersionModele.objects.filter(actif=True).count() == 1
 
     with connection.cursor() as curseur:
+        curseur.execute("ANALYZE")  # statistiques périmées après un autre test : la vue bi serait très lente
         curseur.execute("""SELECT modele, avg(erreur_mw), count(*) FROM bi.fait_previsions
                            WHERE periode = 'Année de test' GROUP BY 1""")
         vues = {nom: (float(mae), n) for nom, mae, n in curseur.fetchall()}
