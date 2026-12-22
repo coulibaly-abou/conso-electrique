@@ -14,7 +14,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from ml.features import PARIS
 
-from . import previsions
+from . import incertitude, previsions
 from .models import Alerte, JournalCollecte, Mesure, Prevision, Seuil, VersionModele
 from .periodes import aujourdhui, bornes
 from .permissions import est_administrateur
@@ -107,7 +107,11 @@ def _resultat(jour: date, heure: time) -> dict:
     habituelle = prevision.version_modele.mae
     ecart = None if reel is None else prevision.valeur_mw - reel
     seuil = previsions.seuil_actuel()
+    doute = incertitude.du_mois(jour.month)
+    if doute:
+        doute |= {"bas": max(0, prevision.valeur_mw - doute["marge"]), "haut": prevision.valeur_mw + doute["marge"]}
     return {
+        "doute": doute,
         "instant": instant, "prevision": prevision.valeur_mw, "rte": rte, "reel": reel,
         "ecart": ecart, "ecart_rte": None if reel is None or rte is None else rte - reel,
         "habituelle": habituelle and round(habituelle),
@@ -129,7 +133,9 @@ def prediction(request: HttpRequest) -> HttpResponse:
         resultat = _resultat(jour, heure)
         contexte |= {"demande": True, "resultat": resultat}
         if resultat:
-            contexte["courbes"] = {**_courbes(jour), "seuil": None, "choisi": resultat["instant"].strftime("%d/%m %H:%M")}
+            contexte["courbes"] = {**_courbes(jour), "seuil": None, "choisi": resultat["instant"].strftime("%d/%m %H:%M"),
+                                   "marge": resultat["doute"]["marge"] if resultat["doute"] else None,
+                                   "jour": jour.strftime("%d/%m")}
     return render(request, "core/prediction.html", contexte)
 
 
@@ -163,6 +169,7 @@ def performance(request: HttpRequest) -> HttpResponse:
     return render(request, "core/performance.html", {
         "synthese": synthese, "graphique": {"mois": mois, "series": series},
         "versions": VersionModele.objects.all(),
+        "saisons": [s for nom in (*incertitude.SAISONS, "annee") if (s := incertitude.par_saison().get(nom))],
     })
 
 

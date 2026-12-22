@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 from django.contrib.auth.models import Group, User
+from django.core.cache import cache
 from django.utils import timezone as tz
 from rest_framework.test import APIClient
 
@@ -32,6 +33,11 @@ def serie(debut: str, fin: str) -> pd.DataFrame:
 
 def ligne(horodatage: datetime, conso=50_000, rte=50_500, source="TEMPS_REEL", productions=(("nucleaire", 40_000),)) -> Ligne:
     return Ligne(horodatage, conso, rte, source, productions)
+
+
+@pytest.fixture(autouse=True)
+def cache_vide():
+    cache.clear()
 
 
 @pytest.fixture

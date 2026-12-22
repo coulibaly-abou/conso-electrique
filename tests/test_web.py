@@ -55,7 +55,27 @@ def test_prediction_d_une_heure_a_venir(client, donnees):
     Seuil.objects.create(valeur_mw=30_000)
     page = client.get("/prediction/?date=2026-12-11&heure=19:00")
     assert page.context["resultat"]["ecart"] is None and page.context["resultat"]["alerte"]
-    assert "Pas encore connue" in page.content.decode()
+    assert "À venir" in page.content.decode()
+
+
+def test_risque_d_erreur_mesure_sur_l_annee_de_test(client, donnees, analyste):
+    """Décembre : 8 erreurs de 1 000 MW, puis 2 de 20 000 MW, soit 20 % de prévisions très fausses."""
+    essai = VersionModele.objects.create(nom="lgbm_v1_test", date_entrainement=timezone.now(), mae=1_000)
+    mesures = list(Mesure.objects.filter(horodatage__gte=datetime(2026, 12, 2, tzinfo=UTC))[:10])
+    Prevision.objects.bulk_create([
+        Prevision(horodatage_cible=m.horodatage, date_calcul=timezone.now(), version_modele=essai,
+                  valeur_mw=m.consommation_mw + (1_000 if n < 8 else 20_000)) for n, m in enumerate(mesures)])
+    resultat = client.get("/prediction/?date=2026-12-11&heure=19:00").context["resultat"]
+    doute = resultat["doute"]
+    assert doute["risque"] == doute["risque_annee"] == 20 and doute["sous_2000"] == 80
+    assert doute["haut"] - resultat["prevision"] == resultat["prevision"] - doute["bas"] == doute["marge"]
+    client.force_login(analyste)
+    assert "risque d'erreur du modèle" in client.get(reverse("performance")).content.decode()
+
+
+def test_pas_de_risque_affiche_sans_annee_de_test(client, donnees):
+    page = client.get("/prediction/?date=2026-12-11&heure=19:00")
+    assert page.context["resultat"]["doute"] is None and "8 chances sur 10" not in page.content.decode()
 
 
 def test_prediction_impossible_ou_invalide(client, donnees):

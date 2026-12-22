@@ -29,6 +29,19 @@ Le modèle fait 56 % d'erreur en moins que la règle simple sur l'année de test
 
 **À savoir pour lire ce tableau.** Depuis 2023, la consommation consolidée dépasse la prévision de RTE d'environ 1 000 MW en moyenne. Je n'ai pas confirmé la cause de cet écart. Il pénalise RTE sur l'année de test : sans ce biais, son erreur serait de 1 092 MW. Il explique aussi une partie de l'avantage apparent du modèle d'avril à septembre.
 
+### Quel est le risque d'erreur ?
+
+Mesuré sur l'année de test :
+
+| Période | Risque de plus de 5 % d'erreur | Erreur sous 2 000 MW | 8 fois sur 10, erreur sous |
+|---|---:|---:|---:|
+| Novembre à février | 31 % | 51 % | 3 952 MW |
+| Mars, avril, octobre | 12 % | 80 % | 1 972 MW |
+| Mai à septembre | 9 % | 86 % | 1 580 MW |
+| Toute l'année | 17 % | 73 % | 2 444 MW |
+
+L'application affiche ce risque et la fourchette probable à côté de chaque prédiction. Ils dépendent de la saison, pas de l'heure ni de la météo du jour.
+
 ## Installation
 
 Il faut Docker et Git.
@@ -50,7 +63,7 @@ Réentraîner le modèle est facultatif : `docker compose exec web python -m ml.
 | Page | Accès | Contenu |
 |---|---|---|
 | Prévision du jour | public | courbes, pic prévu, alerte, sources d'électricité |
-| Faire une prédiction | public | un jour et une heure → prédiction, RTE, réel et écart |
+| Faire une prédiction | public | un jour et une heure → prédiction, fourchette, risque d'erreur, RTE, réel et écart |
 | Modèle face à RTE | connecté | erreurs par période et par mois |
 | Alertes | connecté | pics prévus ; le seuil est réglable par l'administrateur |
 | Collectes | connecté | journal des collectes et de leurs erreurs |

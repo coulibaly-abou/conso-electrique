@@ -10,18 +10,20 @@
 </div>
 {% if resultat %}
 <div class="grille">
-  <div class="carte"><div class="doux">Prédiction du modèle, {{ resultat.instant|date:"d/m/Y H:i" }}</div>
+  <div class="carte"><div class="doux">Prédiction du modèle</div>
     <div class="chiffre{% if resultat.alerte %} mal{% endif %}">{{ resultat.prevision|intcomma }} MW</div>
-    {% if resultat.alerte %}<div class="mal">Au-dessus du seuil de {{ resultat.seuil.valeur_mw|intcomma }} MW</div>
-    {% elif resultat.habituelle %}<div class="doux">Erreur moyenne : {{ resultat.habituelle|intcomma }} MW</div>{% endif %}</div>
+    {% if resultat.doute %}<div class="doux">8 chances sur 10 d'être entre<br><strong class="insecable">{{ resultat.doute.bas|intcomma }} et {{ resultat.doute.haut|intcomma }} MW</strong></div>{% endif %}
+    {% if resultat.alerte %}<div class="mal">Au-dessus du seuil de {{ resultat.seuil.valeur_mw|intcomma }} MW</div>{% endif %}</div>
+  {% if resultat.doute %}<div class="carte"><div class="doux">Risque d'erreur de plus de 5&nbsp;%</div>
+    <div class="chiffre {% if resultat.doute.risque > resultat.doute.risque_annee %}mal{% else %}bien{% endif %}">{{ resultat.doute.risque }} %</div>
+    <div class="doux">{{ resultat.doute.nom }}<br>Moyenne de l'année : {{ resultat.doute.risque_annee }}&nbsp;%</div></div>{% endif %}
   <div class="carte"><div class="doux">Prédiction de RTE</div>
     <div class="chiffre">{% if resultat.rte is None %}–{% else %}{{ resultat.rte|intcomma }} MW{% endif %}</div>
-    {% if resultat.ecart_rte is not None %}<div class="doux">Écart avec le réel : {{ resultat.ecart_rte|intcomma }} MW</div>{% endif %}</div>
+    {% if resultat.ecart_rte is not None %}<div class="doux">Écart : {% if resultat.ecart_rte > 0 %}+{% endif %}{{ resultat.ecart_rte|intcomma }} MW</div>{% endif %}</div>
   <div class="carte"><div class="doux">Consommation réelle</div>
-    <div class="chiffre">{% if resultat.reel is None %}Pas encore connue{% else %}{{ resultat.reel|intcomma }} MW{% endif %}</div></div>
-  {% if resultat.ecart is not None %}<div class="carte"><div class="doux">Écart du modèle</div>
-    <div class="chiffre {% if resultat.trop_grand %}mal{% else %}bien{% endif %}">{% if resultat.ecart > 0 %}+{% endif %}{{ resultat.ecart|intcomma }} MW</div>
-    <div class="doux">{% if resultat.trop_grand %}Plus que l'erreur moyenne{% else %}Dans l'erreur moyenne{% endif %}</div></div>{% endif %}
+    <div class="chiffre">{% if resultat.reel is None %}À venir{% else %}{{ resultat.reel|intcomma }} MW{% endif %}</div>
+    {% if resultat.ecart is not None %}<div class="{% if resultat.trop_grand %}mal{% else %}bien{% endif %}"><strong class="insecable">Écart : {% if resultat.ecart > 0 %}+{% endif %}{{ resultat.ecart|intcomma }} MW</strong></div>
+    <div class="doux">{% if resultat.trop_grand %}Plus que l'erreur moyenne{% else %}Dans l'erreur moyenne{% endif %}<br>({{ resultat.habituelle|intcomma }} MW)</div>{% endif %}</div>
 </div>
 <div class="carte"><div class="graphique"><canvas id="graphique-jour" role="img" aria-label="Consommation réelle, prédiction du modèle et prédiction de RTE, avec l'heure choisie"></canvas></div></div>
 {% elif demande %}
