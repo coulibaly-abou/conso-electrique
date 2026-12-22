@@ -2,6 +2,8 @@
 
 Une application Django qui prévoit chaque soir la consommation électrique française du lendemain, demi-heure par demi-heure, et compare ses prévisions à celles de RTE.
 
+**Site en ligne : https://conso-electrique.onrender.com** (la première page peut mettre une minute à s'afficher)
+
 ![Faire une prédiction](docs/captures/5_prediction.png)
 
 ## Le problème
