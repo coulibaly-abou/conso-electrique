@@ -5,6 +5,7 @@ import pandas as pd
 import pytest
 from django.contrib.auth.models import Group, User
 from django.core.cache import cache
+from django.db import connection
 from django.utils import timezone as tz
 from rest_framework.test import APIClient
 
@@ -33,6 +34,18 @@ def serie(debut: str, fin: str) -> pd.DataFrame:
 
 def ligne(horodatage: datetime, conso=50_000, rte=50_500, source="TEMPS_REEL", productions=(("nucleaire", 40_000),)) -> Ligne:
     return Ligne(horodatage, conso, rte, source, productions)
+
+
+@pytest.fixture(scope="session")
+def django_db_setup(django_db_setup, django_db_blocker):
+    """Coupe le nettoyage automatique de PostgreSQL dans la base de test.
+
+    Chaque test annule ses lignes. Un nettoyage à ce moment-là fait croire que les tables sont vides,
+    et les requêtes du test suivant peuvent alors durer plusieurs minutes.
+    """
+    with django_db_blocker.unblock(), connection.cursor() as curseur:
+        for table in ("core_mesure", "core_production", "core_prevision", "core_jourferie"):
+            curseur.execute(f"ALTER TABLE {table} SET (autovacuum_enabled = false)")
 
 
 @pytest.fixture(autouse=True)

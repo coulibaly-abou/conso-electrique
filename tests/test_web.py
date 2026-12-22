@@ -69,8 +69,6 @@ def test_risque_d_erreur_mesure_sur_l_annee_de_test(client, donnees, analyste):
     doute = resultat["doute"]
     assert doute["risque"] == doute["risque_annee"] == 20 and doute["sous_2000"] == 80
     assert doute["haut"] - resultat["prevision"] == resultat["prevision"] - doute["bas"] == doute["marge"]
-    with connection.cursor() as curseur:
-        curseur.execute("ANALYZE")  # statistiques périmées après un autre test : la vue bi serait très lente
     client.force_login(analyste)
     assert "risque d'erreur du modèle" in client.get(reverse("performance")).content.decode()
 
