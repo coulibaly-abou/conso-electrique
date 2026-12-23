@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block titre %}Connexion{% endblock %}
 {% block contenu %}
-<div class="carte" style="max-width:380px;margin:4rem auto">
+<div class="carte connexion" style="max-width:380px;margin:2rem auto">
   <h1>Connexion</h1>
   {% if form.errors %}<p class="errorlist">Identifiant ou mot de passe incorrect.</p>{% endif %}
   <form method="post">{% csrf_token %}

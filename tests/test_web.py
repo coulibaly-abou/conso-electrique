@@ -104,6 +104,14 @@ def test_pages_connectees(client, donnees, analyste, alerte):
         assert client.get(reverse(nom)).status_code == 200
 
 
+def test_les_tableaux_larges_ont_une_version_telephone(client, donnees, analyste, alerte):
+    assert 'name="viewport"' in client.get("/").content.decode()
+    client.force_login(analyste)
+    for page, titre in (("performance", "Rôle"), ("alertes", "Pic prévu")):
+        contenu = client.get(reverse(page)).content.decode()
+        assert 'class="fiches"' in contenu and f'data-titre="{titre}"' in contenu
+
+
 def test_seul_un_administrateur_regle_le_seuil(client, analyste, administrateur):
     depart = Seuil.objects.count()
     client.force_login(analyste)

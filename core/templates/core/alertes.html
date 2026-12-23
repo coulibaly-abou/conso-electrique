@@ -6,9 +6,9 @@
 <div class="carte"><form class="ligne" method="post" action="{% url 'regler_seuil' %}">{% csrf_token %}
   <label>Seuil d'alerte (MW)<br>{{ formulaire.valeur_mw }}</label><button type="submit">Enregistrer le seuil</button></form></div>
 {% endif %}
-<div class="carte"><table><thead><tr><th>Jour</th><th>Heure du pic</th><th class="n">Pic prévu</th><th class="n">Seuil</th><th>Statut</th><th></th></tr></thead><tbody>
-{% for a in alertes %}<tr><td>{{ a.jour|date:"D j M Y" }}</td><td>{{ a.horodatage_cible|timezone:"Europe/Paris"|date:"H:i" }}</td>
-  <td class="n mal">{{ a.valeur_prevue|intcomma }} MW</td><td class="n">{{ a.seuil|intcomma }} MW</td><td><span class="badge {{ a.statut }}">{{ a.get_statut_display }}</span></td>
+<div class="carte"><table class="fiches"><thead><tr><th>Jour</th><th>Heure du pic</th><th class="n">Pic prévu</th><th class="n">Seuil</th><th>Statut</th><th></th></tr></thead><tbody>
+{% for a in alertes %}<tr><td>{{ a.jour|date:"D j M Y" }}</td><td data-titre="Heure du pic">{{ a.horodatage_cible|timezone:"Europe/Paris"|date:"H:i" }}</td>
+  <td class="n mal" data-titre="Pic prévu">{{ a.valeur_prevue|intcomma }} MW</td><td class="n" data-titre="Seuil">{{ a.seuil|intcomma }} MW</td><td data-titre="Statut"><span class="badge {{ a.statut }}">{{ a.get_statut_display }}</span></td>
   <td>{% if a.statut == "NOUVELLE" %}<form method="post" action="{% url 'marquer_vue' a.pk %}">{% csrf_token %}<button type="submit">Marquer comme vue</button></form>{% endif %}</td></tr>
 {% empty %}<tr><td colspan="6">Aucun pic attendu au-dessus du seuil.</td></tr>{% endfor %}</tbody></table></div>
 <div class="carte"><h2 style="font-size:1.1rem;margin-top:0">Historique du seuil</h2><table><tbody>

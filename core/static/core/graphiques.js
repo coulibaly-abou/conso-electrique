@@ -1,6 +1,12 @@
 "use strict";
 const COULEURS = { reel: "#1E3A5F", modele: "#2A9D8F", rte: "#E07B00", reference: "#94A3B8", seuil: "#D62828" };
 const nombre = (v) => (v === null ? "–" : v.toLocaleString("fr-FR") + " MW");
+const surTelephone = () => window.matchMedia("(max-width: 640px)").matches;
+// Sur téléphone, « 22/12 00:00 » passe sur deux lignes pour que les dates ne se chevauchent pas
+function dateAxe(valeur) {
+  const libelle = this.getLabelForValue(valeur);
+  return surTelephone() ? libelle.split(" ") : libelle;
+}
 const lire = (id) => JSON.parse(document.getElementById(id).textContent);
 
 function tracer(id, labels, datasets, minimumZero) {
@@ -11,7 +17,7 @@ function tracer(id, labels, datasets, minimumZero) {
       responsive: true, maintainAspectRatio: false, animation: false,
       interaction: { mode: "index", intersect: false },
       scales: {
-        x: { ticks: { maxTicksLimit: 13, maxRotation: 0 }, grid: { display: false } },
+        x: { ticks: { maxTicksLimit: 13, maxRotation: 0, autoSkipPadding: 14, callback: dateAxe }, grid: { display: false } },
         y: { beginAtZero: minimumZero, ticks: { callback: (v) => v.toLocaleString("fr-FR") }, title: { display: true, text: "MW" } },
       },
       plugins: {

@@ -11,6 +11,7 @@
     body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--texte); background:var(--fond); }
     header { background:#fff; border-bottom:1px solid var(--bord); padding:.75rem 1.5rem; display:flex; gap:1.5rem; align-items:center; flex-wrap:wrap; }
     header strong { margin-right:auto; }
+    nav { display:flex; gap:1.5rem; flex-wrap:wrap; }
     header a { color:var(--texte); text-decoration:none; }
     header a:hover, header a:focus-visible { color:var(--accent); }
     main { max-width:1100px; margin:1.5rem auto; padding:0 1.5rem; }
@@ -41,12 +42,43 @@
     button.secondaire { background:#fff; color:var(--alerte); border:1px solid var(--alerte); }
     .pagination { margin:1rem 0; display:flex; gap:1rem; align-items:center; }
     .errorlist { color:var(--alerte); margin:.25rem 0; padding-left:1rem; }
+    /* Tablette et téléphone : tableaux larges affichés en fiches */
+    @media (max-width: 860px) {
+      .fiches thead { display:none; }
+      .fiches, .fiches tbody, .fiches tr { display:block; }
+      .fiches tr { padding:.6rem 0; border-bottom:1px solid var(--bord); }
+      .fiches tr:last-child { border-bottom:0; }
+      .fiches td { display:flex; justify-content:space-between; gap:1rem; padding:.2rem 0; border:0; text-align:right; }
+      .fiches td:empty { display:none; }
+      .fiches td[data-titre]::before { content:attr(data-titre); color:var(--doux); text-align:left; }
+      .fiches td:first-child { font-weight:600; }
+    }
+    /* Téléphone : boutons assez grands pour le doigt */
+    @media (max-width: 640px) {
+      .ecran-large { display:none; }
+      header { padding:.25rem 1rem; gap:0 .75rem; }
+      nav { order:1; width:100%; gap:0 1.25rem; border-top:1px solid var(--bord); }
+      header a, header button { min-height:44px; display:inline-flex; align-items:center; }
+      header button.secondaire { border:0; padding:0; }
+      main { margin:1rem auto; padding:0 1rem; }
+      h1 { font-size:1.3rem; }
+      .carte { padding:.85rem; margin-bottom:.75rem; }
+      .grille { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.75rem; margin-bottom:.75rem; }
+      .grille .carte { margin-bottom:0; }
+      .chiffre { font-size:clamp(1.05rem, 5.5vw, 1.35rem); }
+      .grille .insecable { white-space:normal; }
+      .graphique { height:320px; }
+      main button, .bouton, input, select { min-height:44px; font-size:1rem; }
+      form.ligne > * { flex:1 1 auto; }
+      .bouton { display:inline-flex; align-items:center; justify-content:center; }
+      form.ligne input, form.ligne select, .connexion input, .connexion button { width:100%; }
+    }
   </style>
 </head>
 <body>
   <header>
     <strong>Consommation électrique</strong>
-    <nav aria-label="Navigation principale" style="display:flex;gap:1.5rem;flex-wrap:wrap">
+    <nav aria-label="Navigation principale">
       <a href="{% url 'tableau_de_bord' %}">Prévision du jour</a>
       <a href="{% url 'prediction' %}">Faire une prédiction</a>
       {% if user.is_authenticated %}
@@ -57,7 +89,7 @@
     </nav>
     {% if user.is_authenticated %}
     <form method="post" action="{% url 'logout' %}" style="margin:0">{% csrf_token %}
-      <button class="secondaire" type="submit">Déconnexion ({{ user.username }})</button>
+      <button class="secondaire" type="submit">Déconnexion <span class="ecran-large">({{ user.username }})</span></button>
     </form>
     {% else %}<a href="{% url 'login' %}">Connexion</a>{% endif %}
   </header>

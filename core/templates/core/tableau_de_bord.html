@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% load static humanize tz %}
 {% block contenu %}
-<h1>Quelle sera la consommation le {{ jour|date:"l j F Y" }} ?</h1>
+<h1>Quelle sera la consommation le {{ jour|date:"l j F Y" }}&nbsp;?</h1>
 <div class="grille">
   <div class="carte"><div class="doux">Dernière mesure{% if derniere %}, {{ derniere.horodatage|timezone:"Europe/Paris"|date:"d/m H:i" }}{% endif %}</div>
     <div class="chiffre">{% if derniere %}{{ derniere.consommation_mw|intcomma }} MW{% else %}–{% endif %}</div></div>

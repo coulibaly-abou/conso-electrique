@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% load static humanize %}
 {% block titre %}Faire une prédiction{% endblock %}
 {% block contenu %}
-<h1>Combien la France va-t-elle consommer ?</h1>
+<h1>Combien la France va-t-elle consommer&nbsp;?</h1>
 <div class="carte">
   <form class="ligne" method="get">
     {% for champ in formulaire %}<div><label for="{{ champ.id_for_label }}">{{ champ.label }}</label><br>{{ champ }}{{ champ.errors }}</div>{% endfor %}
